@@ -1,5 +1,6 @@
 import {categories,cleanText,canonicalPost,postKey} from '../shared/domain.js';
-import {searchLinkedIn,analyze,planTerms} from './providers.js';
+import {analyze,planTerms} from './providers.js';
+import {searchWithProvider,searchConfig} from './search-provider.js';
 
 export const LIMITS=Object.freeze({quick:2,balanced:5,deep:10,bulk:5,cacheMs:600000,cacheSize:120,workers:2});
 const groups=[
@@ -90,10 +91,10 @@ export async function boundedMap(items,workers,fn){
  await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(next<items.length){const i=next++;try{results[i]={ok:true,value:await fn(items[i],i)}}catch(e){results[i]={ok:false,error:e instanceof Error?e.message:'Request failed'}}}}));
  return results;
 }
-export function createDiscovery({search=searchLinkedIn,planner=planTerms,now=Date.now,ttl=LIMITS.cacheMs}={}){
+export function createDiscovery({search=searchWithProvider,planner=planTerms,now=Date.now,ttl=LIMITS.cacheMs}={}){
  const cache=new Map(),inflight=new Map();let running=false;
  async function cached(query,freshness){
-  const k=JSON.stringify([query,freshness]),hit=cache.get(k);
+  const k=JSON.stringify([searchConfig().id,query,freshness]),hit=cache.get(k);
   if(hit&&now()-hit.time<ttl)return {...hit.value,cached:true};
   if(inflight.has(k))return {...await inflight.get(k),cached:true};
   const promise=Promise.resolve().then(()=>search(query,freshness)).then(value=>{
@@ -115,7 +116,7 @@ export function createDiscovery({search=searchLinkedIn,planner=planTerms,now=Dat
    const successes=outcomes.flatMap((r,i)=>r.ok?[{...r.value,query:plan[i].query}]:[]);
    const failures=outcomes.flatMap((r,i)=>r.ok?[]:[{query:plan[i].query,error:r.error}]);
    if(!successes.length)throw new Error(failures[0]?.error||'No searches could run.');
-   return {...mergeResults(successes),searchedAt:new Date(now()).toISOString(),plan:plan.map((p,i)=>({...p,status:outcomes[i].ok?(outcomes[i].value.cached?'cached':'complete'):'failed'})),failures,plannerStatus,provider:'Brave Search',requested:plan.length,completed:successes.length,cacheHits:successes.filter(x=>x.cached).length,liveRequests:plan.length-successes.filter(x=>x.cached).length,scope:'Publicly indexed LinkedIn posts only'};
+   return {...mergeResults(successes),searchedAt:new Date(now()).toISOString(),plan:plan.map((p,i)=>({...p,status:outcomes[i].ok?(outcomes[i].value.cached?'cached':'complete'):'failed'})),failures,plannerStatus,provider:successes[0]?.provider||searchConfig().label,requested:plan.length,completed:successes.length,cacheHits:successes.filter(x=>x.cached).length,liveRequests:plan.length-successes.filter(x=>x.cached).length,scope:'Publicly indexed LinkedIn posts only'};
   }finally{running=false}
  };
 }

@@ -1,6 +1,7 @@
 import {createClient} from '@supabase/supabase-js';
 import {normalizeFilters,discoverV2,LIMITS} from './discovery.js';
 import {cleanText} from '../shared/domain.js';
+import {searchConfig} from './search-provider.js';
 const url=process.env.SUPABASE_URL, pub=process.env.SUPABASE_PUBLISHABLE_KEY, secret=process.env.SUPABASE_SECRET_KEY;
 if(pub&&!pub.startsWith('sb_publishable_'))throw new Error('SUPABASE_PUBLISHABLE_KEY must be a publishable key, not a server secret or legacy JWT.');
 if(Boolean(url)!==Boolean(pub))throw new Error('Configure both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, or neither.');
@@ -8,7 +9,7 @@ export const cloudConfigured=Boolean(url&&pub);
 const authOptions={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
 const authClient=cloudConfigured?createClient(url,pub,authOptions):null;
 const admin=cloudConfigured&&secret?createClient(url,secret,authOptions):null;
-const scoutEnabled=Boolean(admin&&process.env.OPTRA_ENABLE_SCOUT==='true'&&process.env.BRAVE_SEARCH_API_KEY);
+const scoutEnabled=Boolean(admin&&process.env.OPTRA_ENABLE_SCOUT==='true'&&searchConfig().configured);
 const dailyLimit=Math.min(1000,Math.max(1,Math.floor(Number(process.env.OPTRA_DAILY_SEARCH_LIMIT)||20)));
 const dailyAiLimit=Math.min(1000,Math.max(1,Math.floor(Number(process.env.OPTRA_DAILY_AI_LIMIT)||50)));
 const admins=new Set((process.env.OPTRA_ADMIN_USER_IDS||'').split(',').map(x=>x.trim()).filter(Boolean));

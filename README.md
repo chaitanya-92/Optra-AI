@@ -66,3 +66,7 @@ The cloud worker now also reserves a global daily AI request budget (default 50)
 ## Appearance
 
 Carbon & Monochrome is the default palette. `src/styles/theme.css` owns semantic light/dark tokens, with a shared carbon navigation shell, neutral selection surfaces, contrast-aware primary actions and reserved semantic colors for operational status and warnings. The existing rounded workspace and animation timings are unchanged.
+
+## Free-tier search providers
+
+Tavily (1,000 monthly credits at time of integration; basic search costs one credit) and Serper (initial signup allowance) can replace Brave. Set `OPTRA_SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY`, or `OPTRA_SEARCH_PROVIDER=serper` and `SERPER_API_KEY`. `auto` selects the first configured key in Tavily, Serper, Brave order. No automatic per-query fallback or extra provider calls; switch explicitly and restart if needed. The existing global daily search budget applies across providers. Set it to 20 to reserve at most 620 requests in a 31-day month for this cloud workspace, assuming one provider request per reservation. Other usage of the same API account counts separately. Keep free-only plans and do not enable paid overage. Provider terms and publicly indexed LinkedIn coverage vary; verify them before production. Dates are not inferred from search filters. No LinkedIn login or session scraping.

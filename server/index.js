@@ -2,6 +2,7 @@ import express from 'express';
 import {resolve} from 'node:path';
 import {existsSync} from 'node:fs';
 import {analyze} from './providers.js';
+import {searchConfig} from './search-provider.js';
 import {discoverV2,analyzeBulk,LIMITS,normalizeFilters} from './discovery.js';
 import {authenticate,mountCloud,startScout,reserveSearch,reserveAi,publicConfig} from './cloud.js';
 import {companyJobs,careerAdvice} from './career.js';
@@ -22,9 +23,9 @@ function throttle(req,res,next){
  if(b.count>10)return res.status(429).json({error:'Too many requests. Try again in a minute.'});
  next();
 }
-app.get('/api/health',(_req,res)=>res.json({ok:true,searchConfigured:!!process.env.BRAVE_SEARCH_API_KEY,aiConfigured:!!process.env.GROQ_API_KEY,mode:'local',discoveryVersion:2,limits:LIMITS}));
+app.get('/api/health',(_req,res)=>res.json({ok:true,searchConfigured:searchConfig().configured,searchProvider:searchConfig().label,aiConfigured:!!process.env.GROQ_API_KEY,mode:'local',discoveryVersion:2,limits:LIMITS}));
 app.post('/api/discover',authenticate,throttle,async(req,res)=>{
- try{const f=normalizeFilters(req.body||{});if(!process.env.BRAVE_SEARCH_API_KEY)throw new Error('Configure BRAVE_SEARCH_API_KEY first.');if(f.aiPlan&&f.query&&process.env.GROQ_API_KEY&&!await reserveAi(1))f.aiPlan=false;if(!await reserveSearch(LIMITS[f.mode]))return res.status(429).json({error:'Daily search budget exhausted.'});res.json(await discoverV2(f));}catch(e){res.status(502).json({error:e instanceof Error?e.message:'Discovery failed'});}
+ try{const f=normalizeFilters(req.body||{});if(!searchConfig().configured)throw new Error('Configure a search provider API key first.');if(f.aiPlan&&f.query&&process.env.GROQ_API_KEY&&!await reserveAi(1))f.aiPlan=false;if(!await reserveSearch(LIMITS[f.mode]))return res.status(429).json({error:'Daily search budget exhausted.'});res.json(await discoverV2(f));}catch(e){res.status(502).json({error:e instanceof Error?e.message:'Discovery failed'});}
 });
 app.post('/api/analyze',authenticate,throttle,async(req,res)=>{
  try{if(!process.env.GROQ_API_KEY)throw new Error('Configure GROQ_API_KEY first.');if(!await reserveAi(1))return res.status(429).json({error:'Daily AI budget exhausted.'});res.json(await analyze(req.body||{}));}catch(e){res.status(502).json({error:e instanceof Error?e.message:'Analysis failed'});}
