@@ -64,7 +64,7 @@ end; $$;
 revoke all on function public.optra_reserve_search(date,integer,integer) from public,anon,authenticated;
 grant execute on function public.optra_reserve_search(date,integer,integer) to service_role;
 create or replace function public.optra_reserve_ai(p_day date,p_count integer,p_limit integer)
-returns boolean language plpgsql security invoker set search_path='' as $
+returns boolean language plpgsql security invoker set search_path='' as $optra$
 declare accepted integer;
 begin
  if p_count<1 or p_limit<p_count then return false; end if;
@@ -73,7 +73,7 @@ begin
  where public.optra_usage.ai_attempts+p_count<=p_limit
  returning ai_attempts into accepted;
  return accepted is not null;
-end; $;
+end; $optra$;
 revoke all on function public.optra_reserve_ai(date,integer,integer) from public,anon,authenticated;
 grant execute on function public.optra_reserve_ai(date,integer,integer) to service_role;
 commit;
