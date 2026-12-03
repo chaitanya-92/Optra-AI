@@ -1,0 +1,16 @@
+/* Shared Munnicato-style anchored controls in Optra's own theme. */
+.muni-select{position:relative;min-width:0;width:100%;font-size:12px}
+.muni-select-trigger{width:100%;min-height:36px;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;text-align:left;font-weight:500;transition:border-color 140ms,background 140ms}
+.muni-select-trigger:hover,.muni-select-trigger[aria-expanded=true]{border-color:var(--accent);background:var(--soft)}
+.muni-select-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muni-select-trigger svg{flex:none;color:var(--muted);transition:transform 160ms}.muni-select-trigger svg.is-open{transform:rotate(180deg)}
+.muni-popover{position:fixed;z-index:100;overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px #10182820;padding:4px;scrollbar-width:thin;isolation:isolate;animation:popover-in 150ms cubic-bezier(.2,.75,.25,1)}
+.muni-popover-option{position:relative;min-height:34px;display:flex;align-items:center;padding:7px 9px;cursor:pointer;font-size:12px;isolation:isolate;border-radius:7px}
+.muni-popover-option[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.muni-option-content{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;overflow-wrap:anywhere}
+.muni-option-content svg{flex:none;color:var(--accent)}
+.muni-popover-option[aria-selected=true]{color:var(--accent);font-weight:600}
+.muni-dropdown-moving-hover{position:absolute!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;z-index:-1}
+@keyframes popover-in{from{opacity:.6;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+[data-studio-motion=off].muni-popover{animation:none}
+@media(prefers-reduced-motion:reduce){.muni-popover{animation:none}.muni-select-trigger svg{transition:none}}
