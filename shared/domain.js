@@ -49,7 +49,7 @@ export function normalizeResults(items=[]){
 }
 export function evidenceFields(raw,evidence){
  const fields={};
- for(const key of ['role','company','location','employment','experience','education','salary','application']){
+ for(const key of ['role','company','location','employment','experience','education','salary','application','recruiter','contact','deadline','batch']){
   const v=raw?.[key];
   fields[key]=typeof v==='string'&&v.trim()&&evidence.toLowerCase().includes(v.trim().toLowerCase())?v.trim().slice(0,240):null;
  }

@@ -1,10 +1,11 @@
 import express from 'express';
 import {resolve} from 'node:path';
 import {existsSync} from 'node:fs';
-import {discover,analyze} from './providers.js';
+import {analyze} from './providers.js';
+import {discoverV2,analyzeBulk,LIMITS} from './discovery.js';
 const app=express(), port=Number(process.env.PORT||8787);
 app.disable('x-powered-by');
-app.use(express.json({limit:'24kb'}));
+app.use(express.json({limit:'48kb'}));
 app.use('/api',(req,res,next)=>{
  res.set('Cache-Control','no-store');
  const origin=req.get('origin'), host=req.get('host');
@@ -19,12 +20,15 @@ function throttle(req,res,next){
  if(b.count>10)return res.status(429).json({error:'Too many requests. Try again in a minute.'});
  next();
 }
-app.get('/api/health',(_req,res)=>res.json({ok:true,searchConfigured:!!process.env.BRAVE_SEARCH_API_KEY,aiConfigured:!!process.env.GROQ_API_KEY,mode:'local'}));
+app.get('/api/health',(_req,res)=>res.json({ok:true,searchConfigured:!!process.env.BRAVE_SEARCH_API_KEY,aiConfigured:!!process.env.GROQ_API_KEY,mode:'local',discoveryVersion:2,limits:LIMITS}));
 app.post('/api/discover',throttle,async(req,res)=>{
- try{res.json(await discover(req.body||{}));}catch(e){res.status(502).json({error:e instanceof Error?e.message:'Discovery failed'});}
+ try{res.json(await discoverV2(req.body||{}));}catch(e){res.status(502).json({error:e instanceof Error?e.message:'Discovery failed'});}
 });
 app.post('/api/analyze',throttle,async(req,res)=>{
  try{res.json(await analyze(req.body||{}));}catch(e){res.status(502).json({error:e instanceof Error?e.message:'Analysis failed'});}
+});
+app.post('/api/analyze-bulk',throttle,async(req,res)=>{
+ try{res.json(await analyzeBulk(req.body||{}));}catch(e){res.status(400).json({error:e instanceof Error?e.message:'Bulk analysis failed'});}
 });
 app.use('/api',(_req,res)=>res.status(404).json({error:'Unknown API route'}));
 if(existsSync(resolve('dist/index.html'))){app.use(express.static(resolve('dist')));app.get('*',(_req,res)=>res.sendFile(resolve('dist/index.html')));}
