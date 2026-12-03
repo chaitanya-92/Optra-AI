@@ -1,4 +1,5 @@
-import {categories,cleanText,canonicalPost,postKey} from '../shared/domain.js';
+import {cleanText,canonicalPost,postKey} from '../shared/domain.js';
+import {roleOptions,levelOptions,typeOptions,selection} from '../shared/filters.js';
 import {analyze,planTerms} from './providers.js';
 import {searchWithProvider,searchConfig} from './search-provider.js';
 
@@ -26,20 +27,23 @@ function literal(value,max=75){return cleanText(value,max).replace(/[^\p{L}\p{N}
 function quoted(value){return '"'+value+'"'}
 function disjunction(terms){return '('+terms.map(quoted).join(' OR ')+')'}
 export function normalizeFilters(raw={}){
- const category=categories.some(x=>x[0]===raw.category)?raw.category:'All technology';
- return {category,query:literal(raw.query,180),location:literal(raw.location,60),level:['Early career','Experienced','Any level'].includes(raw.level)?raw.level:'Early career',type:['Any type','Internship','Full-time'].includes(raw.type)?raw.type:'Any type',freshness:['pd','pw','pm'].includes(raw.freshness)?raw.freshness:'pw',mode:Object.hasOwn(LIMITS,raw.mode)&&['quick','balanced','deep'].includes(raw.mode)?raw.mode:'balanced',aiPlan:raw.aiPlan===true};
+ const locations=[...new Set((Array.isArray(raw.location)?raw.location:typeof raw.location==='string'?raw.location.split(','):[]).map(x=>literal(x,32)).filter(Boolean))].slice(0,4);
+ return {category:selection(raw.category,roleOptions),query:literal(raw.query,180),location:locations.join(', '),level:selection(raw.level,levelOptions,'Early career'),type:selection(raw.type,typeOptions),freshness:['pd','pw','pm'].includes(raw.freshness)?raw.freshness:'pw',mode:['quick','balanced','deep'].includes(raw.mode)?raw.mode:'balanced',aiPlan:raw.aiPlan===true};
 }
 export function makePlan(raw={}, extra=[]){
- const f=normalizeFilters(raw),limit=LIMITS[f.mode];
- const custom=f.query;
+ const f=normalizeFilters(raw),limit=LIMITS[f.mode],custom=f.query,all=f.category.includes('All technology');
  const customTerms=[...new Set([custom,...extra.map(t=>literal(t,70)).filter(Boolean)])].filter(Boolean);
  let batches;
  if(custom){
-  // Preserve the exact user's terms in the first query. Broadening is explicit and optional.
   batches=[[custom],...customTerms.slice(1).map(t=>[t]),[custom]];
- }else if(f.category!=='All technology'){
-  const a=aliases[f.category];batches=[a.slice(0,3),a.slice(3),a.slice(0,2)];
-  if(extra.length)batches.splice(1,0,extra.map(t=>literal(t,60)).filter(Boolean).slice(0,3));
+ }else if(!all&&f.category.length===1){
+  const a=aliases[f.category[0]];batches=[a.slice(0,3),a.slice(3),a.slice(0,2)];
+ }else if(!all){
+  // Allocate every selected category a slot before adding synonyms, without increasing the request cap.
+  const count=Math.min(limit,f.category.length);
+  batches=Array.from({length:count},()=>[]);
+  f.category.forEach((name,i)=>batches[i%count].push(aliases[name][0]));
+  if(f.category.length<count*2)f.category.forEach((name,i)=>batches[i%count].push(aliases[name][1]));
  }else if(f.mode==='deep'){
   batches=Object.values(aliases).map(a=>a.slice(0,4));
  }else if(f.mode==='quick'){
@@ -48,17 +52,20 @@ export function makePlan(raw={}, extra=[]){
   batches=groups.map(g=>g.flatMap(n=>aliases[n].slice(0,2)));
  }
  const hiring='(hiring OR referral OR opening OR internship)';
- const loc=f.location&&f.location.toLowerCase()!=='india'?quoted(f.location):'';
- const senior=f.level==='Early career'?'(fresher OR intern OR junior OR associate OR graduate)':f.level==='Experienced'?'(experienced OR senior OR lead)':'';
- const employment=f.type==='Internship'?'internship':f.type==='Full-time'?'("full time" OR "full-time")':'';
+ const locations=f.location.split(', ').filter(Boolean);
+ const loc=locations.length&&!locations.some(x=>x.toLowerCase()==='india')?(locations.length===1?quoted(locations[0]):disjunction(locations)):'';
+ const senior=f.level.length===1?(f.level[0]==='Early career'?'(fresher OR intern OR junior OR associate OR graduate)':f.level[0]==='Experienced'?'(experienced OR senior OR lead)':''):'';
+ const employment=f.type.length===1?(f.type[0]==='Internship'?'internship':f.type[0]==='Full-time'?'("full time" OR "full-time")':''):'';
  const entries=batches.filter(b=>b.length).map((terms,i)=>{
-  // A second variant can relax experience keywords to catch posts that omit them.
-  const relaxed=(custom||f.category!=='All technology')&&i===batches.length-1&&i>0;
+  const relaxed=(custom||(!all&&f.category.length===1))&&i===batches.length-1&&i>0;
   const roles=custom&&terms[0]===custom?custom:disjunction(terms);
-  return {query:['site:linkedin.com/posts/',hiring,roles,loc,relaxed?'':senior,employment].filter(Boolean).join(' ').slice(0,390),terms,relaxed};
+  const parts=['site:linkedin.com/posts/',hiring,roles,loc,relaxed?'':senior,employment];
+  // Never truncate a quoted search expression. Drop optional experience terms first if necessary.
+  if(parts.filter(Boolean).join(' ').length>390)parts[4]='';
+  if(parts.filter(Boolean).join(' ').length>390)parts[3]='';
+  return {query:parts.filter(Boolean).join(' '),terms,relaxed};
  });
- const unique=new Map(entries.map(x=>[x.query,x]));
- return [...unique.values()].slice(0,limit);
+ return [...new Map(entries.map(x=>[x.query,x])).values()].slice(0,limit);
 }
 export function quality(post){
  const s=(post.title+' '+post.snippet).toLowerCase();

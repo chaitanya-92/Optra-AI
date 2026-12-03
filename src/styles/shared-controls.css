@@ -14,3 +14,6 @@
 @keyframes popover-in{from{opacity:.6;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 [data-studio-motion=off].muni-popover{animation:none}
 @media(prefers-reduced-motion:reduce){.muni-popover{animation:none}.muni-select-trigger svg{transition:none}}
+
+/* Multi-select follows the same anchored list and animated hover surface. */
+.muni-multi-option .muni-option-content{justify-content:flex-start;gap:9px}.muni-multi-option.is-multi-selected{background:var(--moving-selected);color:var(--text)}.muni-multi-check{width:16px;height:16px;flex:0 0 16px;border:1px solid var(--muted);border-radius:4px;display:grid;place-items:center;transition:background 140ms,border-color 140ms}.is-multi-selected .muni-multi-check{background:var(--primary);border-color:var(--primary)}.is-multi-selected .muni-multi-check svg{color:var(--on-primary)}.muni-option-label{min-width:0;overflow-wrap:anywhere}

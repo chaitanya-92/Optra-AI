@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {selection,changeSelection,roleOptions,levelOptions,typeOptions} from '../shared/filters.js';
+import {makePlan,normalizeFilters} from '../server/discovery.js';
+test('exclusive all and legacy selections',()=>{assert.deepEqual(selection('Early career',levelOptions),['Early career']);assert.deepEqual(changeSelection(['All technology'],['All technology','Software engineering'],roleOptions),['Software engineering']);assert.deepEqual(changeSelection(['Software engineering'],['Software engineering','All technology'],roleOptions),['All technology']);assert.deepEqual(changeSelection(['Internship'],[],typeOptions),['Any type'])});
+test('multi-category search covers selected categories within quick budget',()=>{const p=makePlan({category:['Software engineering','AI & machine learning','Business & consulting'],mode:'quick',level:['Early career','Experienced'],type:['Internship','Full-time'],location:'Pune, Mumbai'});assert.equal(p.length,2);const q=p.map(x=>x.query).join(' ');for(const term of ['software engineer','AI engineer','business analyst','"Pune"','"Mumbai"'])assert.ok(q.includes(term));assert.ok(!q.includes('fresher OR'));assert.ok(!q.includes('"full-time"'))});
+test('normalize legacy and invalid filter values',()=>{assert.deepEqual(normalizeFilters({category:'AI & machine learning',level:'Experienced',type:'Full-time'}).category,['AI & machine learning']);assert.deepEqual(normalizeFilters({category:['invalid']}).category,['All technology'])});

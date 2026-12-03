@@ -2,6 +2,7 @@ import React,{useEffect,useRef} from 'react';
 import {motion,AnimatePresence} from 'motion/react';
 import {AlertCircle,X,LoaderCircle} from 'lucide-react';
 import SelectControl from './SelectControl.jsx';
+import {selection,changeSelection} from '../../../shared/filters.js';
 import {useStudioMotion} from '../motion/StudioMotionPolicy.jsx';
 import {workspaceMotionProps,CONTENT_EASE} from '../motion/PremiumMotion.jsx';
 export function WorkspaceMain({page,children}){
@@ -14,6 +15,10 @@ export function WorkspaceHeader({eyebrow,title,description,actions}){
 export function Select({children,value,onChange,'aria-label':label,disabled}){
  const options=React.Children.toArray(children).map(child=>({value:String(child.props.value??child.props.children),label:String(child.props.children),disabled:child.props.disabled}));
  return <SelectControl label={label||'Application status'} value={String(value??'')} options={options} onChange={v=>onChange?.({target:{value:v}})} disabled={disabled}/>;
+}
+export function MultiSelect({value,options,onChange,label,disabled}){
+ const values=selection(value,options);
+ return <SelectControl label={label} value={values} multiple options={options.map(value=>({value,label:value}))} onChange={next=>onChange(changeSelection(values,next,options))} disabled={disabled} placeholder={options[0]}/>;
 }
 export function DetailContent({children,id}){
  const policy=useStudioMotion();
