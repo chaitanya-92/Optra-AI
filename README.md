@@ -34,3 +34,7 @@ Run `npm test` for deterministic domain and provider-fixture tests; `npm run bui
 ## Next milestones
 
 Measure discovery recall and freshness on real provider queries. Add bounded scheduled ingestion, shared opportunity metadata storage, authentication and row-level authorization, richer semantic search, matching evaluation, and notification preferences.
+
+## Build policy
+
+CI is manual-only: use Actions → CI → Run workflow when a full verification is needed. Routine commits do not trigger automatic builds. Run `npm test` locally for lightweight checks and `npm run check` before a significant release.

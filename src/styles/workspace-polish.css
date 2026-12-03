@@ -49,3 +49,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @media(max-width:760px){.workspace-page{min-height:100%;height:auto}.feed-layout{flex:none;min-height:0}.mobile-backdrop{display:block;position:fixed;inset:60px 0 0;z-index:5;background:#10182880}.sidebar.mobile-open{animation:mobile-enter .18s var(--content-ease)}.collapsed .mobile-open .sidebar-motion-group .nav .motion-pill-content{font-size:13px;gap:10px}.collapsed .mobile-open .sidebar-motion-group .nav{justify-content:flex-start;padding:0 11px}.section-heading p{font-size:12px}.workspace-page-frame{padding:14px}.page-head{align-items:flex-start}}
 @keyframes mobile-enter{from{transform:translateX(-12px);opacity:.6}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.shell,.sidebar.mobile-open,.loading-icon,.loading-track i{transition:none;animation:none}}
+
+/* One navigation surface, independent of the content appearance. */
+:root{--nav-surface:#171e2c;--nav-text:#c4ccdc;--nav-heading:#eef3ff;--nav-muted:#aab7cc;--nav-hover:#263249;--nav-border:#30394a;--nav-focus:#aebdff;--sidebar:var(--nav-surface)}
+.sidebar,.workspace-topbar{background:var(--nav-surface);color:var(--nav-text)}
+.workspace-topbar{border-bottom:1px solid var(--nav-border)}
+.workspace-topbar .crumb,.workspace-topbar .connection{color:var(--nav-muted)}
+.workspace-topbar .crumb b{color:var(--nav-heading)}
+.workspace-topbar .icon-btn{color:var(--nav-text)}
+.workspace-topbar .icon-btn:hover{background:var(--nav-hover);color:var(--nav-heading)}
+.workspace-topbar .icon-btn:focus-visible,.sidebar button:focus-visible{outline-color:var(--nav-focus)}
+.sidebar-motion-group .motion-pill-hover{background:var(--nav-hover)}
+.sidebar-footer{border-color:var(--nav-border)}
