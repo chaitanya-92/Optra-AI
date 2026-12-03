@@ -1,6 +1,7 @@
 import express from 'express';
 import {resolve} from 'node:path';
 import {existsSync} from 'node:fs';
+import {isAllowedOrigin} from './origin.js';
 import {analyze} from './providers.js';
 import {searchConfig} from './search-provider.js';
 import {discoverV2,analyzeBulk,LIMITS,normalizeFilters} from './discovery.js';
@@ -12,7 +13,7 @@ app.use(express.json({limit:'128kb'}));
 app.use('/api',(req,res,next)=>{
  res.set('Cache-Control','no-store');
  const origin=req.get('origin'), host=req.get('host');
- if(origin && origin!=='http://'+host && origin!=='https://'+host) return res.status(403).json({error:'Cross-origin API access is disabled.'});
+ if(!isAllowedOrigin(origin,host)) return res.status(403).json({error:'Cross-origin API access is disabled.'});
  next();
 });
 const buckets=new Map();
