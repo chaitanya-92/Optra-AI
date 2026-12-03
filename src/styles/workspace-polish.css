@@ -61,3 +61,25 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .workspace-topbar .icon-btn:focus-visible,.sidebar button:focus-visible{outline-color:var(--nav-focus)}
 .sidebar-motion-group .motion-pill-hover{background:var(--nav-hover)}
 .sidebar-footer{border-color:var(--nav-border)}
+
+/* The navigation is a single graphite shell; only the content is inset and rounded. */
+:root{--workspace-frame-radius:18px;--workspace-frame-inset:8px}
+.shell,.workspace{background:var(--nav-surface)}
+.workspace-topbar{border-bottom:0}
+.workspace-page-frame{
+  margin:0 var(--workspace-frame-inset) var(--workspace-frame-inset) 0;
+  min-width:0;
+  min-height:0;
+  flex:1 1 0;
+  background:var(--page);
+  border:1px solid var(--border);
+  border-radius:var(--workspace-frame-radius);
+  overflow:auto;
+  overscroll-behavior:contain;
+  background-clip:padding-box;
+  isolation:isolate;
+}
+@media(max-width:760px){
+  :root{--workspace-frame-radius:14px;--workspace-frame-inset:6px}
+  .workspace-page-frame{margin:0 var(--workspace-frame-inset) var(--workspace-frame-inset)}
+}
