@@ -76,3 +76,5 @@ Discovery and Scout now share multi-select filters for role categories, experien
 ### Local API origin errors
 
 Vite serves the frontend at `http://127.0.0.1:5173` and proxies `/api` to `127.0.0.1:8787`. The backend allows those exact frontend loopback origins only in non-public, non-production loopback mode, preserving same-origin restrictions in public mode. Vite uses a strict port so OAuth redirects remain stable. If port 5173 is occupied, stop the old Vite instance. Restart both dev processes after updating.
+
+Discovery uses a compact viewport-sized desktop workspace with independently scrolling results and details, an inline search status, and expandable run details. Indexed LinkedIn guest-page chrome is suppressed rather than treated as genuine evidence; title-only results keep their source link and require permitted post text for AI analysis. Small screens retain normal page scrolling.

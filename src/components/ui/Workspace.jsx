@@ -7,7 +7,7 @@ import {useStudioMotion} from '../motion/StudioMotionPolicy.jsx';
 import {workspaceMotionProps,CONTENT_EASE} from '../motion/PremiumMotion.jsx';
 export function WorkspaceMain({page,children}){
  const policy=useStudioMotion();
- return <main key={page} className="workspace-page-frame" data-studio-motion={policy.disabled?'off':'on'} style={policy.css}><motion.div className="workspace-page" {...workspaceMotionProps({mode:'navigation',intensity:policy.amount,reduced:policy.disabled})}>{children}</motion.div></main>;
+ return <main key={page} className="workspace-page-frame" data-page={page} data-studio-motion={policy.disabled?'off':'on'} style={policy.css}><motion.div className="workspace-page" {...workspaceMotionProps({mode:'navigation',intensity:policy.amount,reduced:policy.disabled})}>{children}</motion.div></main>;
 }
 export function WorkspaceHeader({eyebrow,title,description,actions}){
  return <div className="page-head"><div className="section-heading"><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div><div className="workspace-toolbar">{actions}</div></div>;

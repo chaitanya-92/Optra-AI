@@ -1,4 +1,4 @@
-import {buildQuery,normalizeResults,evidenceFields,cleanText} from '../shared/domain.js';
+import {buildQuery,normalizeResults,evidenceFields,cleanText,cleanIndexedExcerpt} from '../shared/domain.js';
 export async function discover(filters, key=process.env.BRAVE_SEARCH_API_KEY, request=fetch){
  if(!key)throw new Error('Configure BRAVE_SEARCH_API_KEY in .env to enable discovery.');
  return searchLinkedIn(buildQuery(filters),filters.freshness,key,request);
@@ -14,7 +14,7 @@ export async function searchLinkedIn(query,freshness,key=process.env.BRAVE_SEARC
 }
 export async function analyze({title,snippet,profile}, key=process.env.GROQ_API_KEY, request=fetch){
  if(!key)throw new Error('Configure GROQ_API_KEY in .env to enable AI analysis.');
- const evidence=cleanText(title,240)+'\n'+cleanText(snippet,6000);
+ const evidence=cleanText(title,240)+'\n'+(cleanIndexedExcerpt(snippet)?cleanText(snippet,6000):'');
  if(!evidence.trim())throw new Error('Paste the hiring announcement text first.');
  const response=await request('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},signal:AbortSignal.timeout(25000),body:JSON.stringify({
  model:process.env.GROQ_MODEL||'llama-3.3-70b-versatile',temperature:0.1,max_tokens:1100,response_format:{type:'json_object'},messages:[
