@@ -1,0 +1,23 @@
+/* Optra AI — Carbon & Monochrome. Shared semantic tokens, independent of layout and motion. */
+:root{
+ color-scheme:light;
+ --page:#f5f5f5;--panel:#ffffff;--text:#191919;--muted:#666666;--border:#dedede;--accent:#292929;--soft:#eeeeee;--input:#ffffff;
+ --primary:#292929;--primary-hover:#111111;--on-primary:#ffffff;
+ --moving-hover:#eeeeee;--moving-selected:#e7e7e7;--moving-border:#cecece;
+ --nav-surface:#191919;--nav-text:#c7c7c7;--nav-heading:#f5f5f5;--nav-muted:#ababab;--nav-hover:#2b2b2b;--nav-selected:#383838;--nav-border:#343434;--nav-focus:#e2e2e2;--sidebar:var(--nav-surface);
+ --nav-brand:#f4f4f4;--nav-on-brand:#191919;--nav-scroll:#555555;
+ --selection:#d5d5d5;--on-selection:#171717;--scroll-thumb:#90909055;
+ --shadow-panel:0 3px 12px #00000006;--shadow-popover:0 8px 28px #00000020;--shadow-dialog:0 12px 44px #00000040;--scrim:#00000099;--drawer-scrim:#00000080;
+ --status-live:#38bd85;--status-idle:#929292;--warning-text:#923b14;--warning-bg:#fff0e7;
+ --source-bg:#353535;--source-ink:#ffffff;
+}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --page:#111111;--panel:#1b1b1b;--text:#f0f0f0;--muted:#b0b0b0;--border:#383838;--accent:#e2e2e2;--soft:#262626;--input:#202020;
+ --primary:#ededed;--primary-hover:#ffffff;--on-primary:#191919;
+ --moving-hover:#2b2b2b;--moving-selected:#343434;--moving-border:#515151;
+ --selection:#515151;--on-selection:#ffffff;--scroll-thumb:#a0a0a055;
+ --shadow-panel:0 3px 12px #00000022;--shadow-popover:0 8px 28px #00000055;--shadow-dialog:0 12px 44px #00000066;
+ --warning-text:#ffd0a8;--warning-bg:#38271d;
+ --source-bg:#dedede;--source-ink:#191919;
+}

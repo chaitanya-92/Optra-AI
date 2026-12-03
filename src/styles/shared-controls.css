@@ -4,7 +4,7 @@
 .muni-select-trigger:hover,.muni-select-trigger[aria-expanded=true]{border-color:var(--accent);background:var(--soft)}
 .muni-select-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muni-select-trigger svg{flex:none;color:var(--muted);transition:transform 160ms}.muni-select-trigger svg.is-open{transform:rotate(180deg)}
-.muni-popover{position:fixed;z-index:100;overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);box-shadow:0 8px 28px #10182820;padding:4px;scrollbar-width:thin;isolation:isolate;animation:popover-in 150ms cubic-bezier(.2,.75,.25,1)}
+.muni-popover{position:fixed;z-index:100;overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);box-shadow:var(--shadow-popover);padding:4px;scrollbar-width:thin;isolation:isolate;animation:popover-in 150ms cubic-bezier(.2,.75,.25,1)}
 .muni-popover-option{position:relative;min-height:34px;display:flex;align-items:center;padding:7px 9px;cursor:pointer;font-size:12px;isolation:isolate;border-radius:7px}
 .muni-popover-option[aria-disabled=true]{opacity:.45;cursor:not-allowed}
 .muni-option-content{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;overflow-wrap:anywhere}
