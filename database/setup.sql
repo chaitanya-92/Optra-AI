@@ -31,6 +31,7 @@ create table if not exists public.optra_usage (
  day date primary key,
  search_attempts integer not null default 0 check(search_attempts>=0)
 );
+alter table public.optra_usage add column if not exists ai_attempts integer not null default 0 check(ai_attempts>=0);
 alter table public.optra_workspace enable row level security;
 alter table public.optra_scouts enable row level security;
 alter table public.optra_inbox enable row level security;
@@ -62,4 +63,17 @@ begin
 end; $$;
 revoke all on function public.optra_reserve_search(date,integer,integer) from public,anon,authenticated;
 grant execute on function public.optra_reserve_search(date,integer,integer) to service_role;
+create or replace function public.optra_reserve_ai(p_day date,p_count integer,p_limit integer)
+returns boolean language plpgsql security invoker set search_path='' as $
+declare accepted integer;
+begin
+ if p_count<1 or p_limit<p_count then return false; end if;
+ insert into public.optra_usage(day,ai_attempts) values(p_day,p_count)
+ on conflict(day) do update set ai_attempts=public.optra_usage.ai_attempts+p_count
+ where public.optra_usage.ai_attempts+p_count<=p_limit
+ returning ai_attempts into accepted;
+ return accepted is not null;
+end; $;
+revoke all on function public.optra_reserve_ai(date,integer,integer) from public,anon,authenticated;
+grant execute on function public.optra_reserve_ai(date,integer,integer) to service_role;
 commit;

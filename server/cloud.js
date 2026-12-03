@@ -2,12 +2,15 @@ import {createClient} from '@supabase/supabase-js';
 import {normalizeFilters,discoverV2,LIMITS} from './discovery.js';
 import {cleanText} from '../shared/domain.js';
 const url=process.env.SUPABASE_URL, pub=process.env.SUPABASE_PUBLISHABLE_KEY, secret=process.env.SUPABASE_SECRET_KEY;
+if(pub&&!pub.startsWith('sb_publishable_'))throw new Error('SUPABASE_PUBLISHABLE_KEY must be a publishable key, not a server secret or legacy JWT.');
+if(Boolean(url)!==Boolean(pub))throw new Error('Configure both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, or neither.');
 export const cloudConfigured=Boolean(url&&pub);
 const authOptions={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
 const authClient=cloudConfigured?createClient(url,pub,authOptions):null;
 const admin=cloudConfigured&&secret?createClient(url,secret,authOptions):null;
 const scoutEnabled=Boolean(admin&&process.env.OPTRA_ENABLE_SCOUT==='true'&&process.env.BRAVE_SEARCH_API_KEY);
-const dailyLimit=Math.min(1000,Math.max(1,Number(process.env.OPTRA_DAILY_SEARCH_LIMIT)||20));
+const dailyLimit=Math.min(1000,Math.max(1,Math.floor(Number(process.env.OPTRA_DAILY_SEARCH_LIMIT)||20)));
+const dailyAiLimit=Math.min(1000,Math.max(1,Math.floor(Number(process.env.OPTRA_DAILY_AI_LIMIT)||50)));
 const admins=new Set((process.env.OPTRA_ADMIN_USER_IDS||'').split(',').map(x=>x.trim()).filter(Boolean));
 export const publicConfig=()=>({cloudConfigured,url:cloudConfigured?url:null,publishableKey:cloudConfigured?pub:null,scoutEnabled});
 function result(r){if(r.error)throw new Error('Cloud operation failed: '+r.error.message);return r.data}
@@ -26,16 +29,22 @@ export async function reserveSearch(count){
  if(!admin)throw new Error('Cloud search budget requires a server secret key.');
  return result(await admin.rpc('optra_reserve_search',{p_day:new Date().toISOString().slice(0,10),p_count:count,p_limit:dailyLimit}));
 }
+export async function reserveAi(count){
+ if(!cloudConfigured)return true;
+ if(!admin)throw new Error('Cloud AI budget requires a server secret key.');
+ return result(await admin.rpc('optra_reserve_ai',{p_day:new Date().toISOString().slice(0,10),p_count:count,p_limit:dailyAiLimit}));
+}
 export function mountCloud(app,throttle){
  const route=fn=>async(req,res)=>{try{if(!req.user||!req.db)return res.status(503).json({error:'Connect a dedicated Supabase project first.'});res.json(await fn(req))}catch(e){res.status(400).json({error:e.message||'Cloud request failed'})}};
  app.get('/api/cloud/config',(_req,res)=>res.json(publicConfig()));
+ app.get('/api/cloud/me',authenticate,route(async req=>({admin:admins.has(req.user.id)})));
  app.get('/api/cloud/scout',authenticate,route(async req=>{
   const config=result(await req.db.from('optra_scouts').select('*').eq('user_id',req.user.id).maybeSingle());
   const inbox=result(await req.db.from('optra_inbox').select('post_id,post,discovered_at,read_at').order('discovered_at',{ascending:false}).limit(100));
   return {config,inbox,enabled:scoutEnabled};
  }));
  app.put('/api/cloud/scout',authenticate,throttle,route(async req=>{
-  if(!admin||!scoutEnabled)throw new Error('Server scout is disabled. Configure its worker and search key.');
+  if(!admin||(!scoutEnabled&&req.body?.enabled===true))throw new Error('Server scout is disabled. Configure its worker and search key.');
   const enabled=req.body?.enabled===true,filters=normalizeFilters({...req.body?.filters,mode:'quick',aiPlan:false});
   const interval=[360,720,1440,10080].includes(Number(req.body?.interval_minutes))?Number(req.body.interval_minutes):360;
   const old=result(await admin.from('optra_scouts').select('next_run').eq('user_id',req.user.id).maybeSingle());
@@ -53,7 +62,7 @@ export function mountCloud(app,throttle){
   const scouts=await admin.from('optra_scouts').select('user_id',{count:'exact',head:true}).eq('enabled',true);
   const inbox=await admin.from('optra_inbox').select('post_id',{count:'exact',head:true});
   if(scouts.error||inbox.error)throw new Error('Unable to read operational metrics.');
-  return {usage,activeScouts:scouts.count,inboxRecords:inbox.count,dailyLimit};
+  return {usage,activeScouts:scouts.count,inboxRecords:inbox.count,dailyLimit,dailyAiLimit};
  }));
 }
 let running=false;

@@ -60,3 +60,5 @@ Company Careers supports explicitly entered Greenhouse and Lever public board sl
 ## Deployment preparation
 
 The single Node service serves the Vite production bundle. Run `npm install`, `npm run build`, then `npm start`. On a persistent host, set `HOST=0.0.0.0`, `OPTRA_PUBLIC_MODE=true` and the cloud keys; the server refuses a public bind without cloud configuration. Set the hosting origin in Supabase redirect allowlist and configure TLS at the host. A sleeping free service cannot guarantee Scout schedules. Do not enable production until auth, source permissions, budgets, retention, concurrency, and cross-account isolation are tested. CI is manual-only; no automatic deploy has been configured.
+
+The cloud worker now also reserves a global daily AI request budget (default 50). The sign-in screen doubles as a minimal product landing page; the candidate profile screen provides initial onboarding. Use a modern `sb_publishable_` key (the server refuses other key types in the browser config). Deployment still requires real provider credentials and database setup.

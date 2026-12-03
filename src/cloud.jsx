@@ -31,7 +31,7 @@ export function CloudGate({children}){
    try{
     const response=await fetch('/api/cloud/config');if(!response.ok)throw Error('Cloud configuration unavailable');
     const config=await response.json();if(!alive)return;
-    if(!config.cloudConfigured){setState({loading:false,config});return}
+    if(!config.cloudConfigured){accessToken=null;setSession(null);setState({loading:false,config});return}
     const client=createClient(config.url,config.publishableKey,{auth:{flowType:'pkce'}});
     subscription=client.auth.onAuthStateChange((_event,next)=>{if(!alive)return;accessToken=next?.access_token||null;setSession(next)}).data.subscription;
     const {data,error}=await client.auth.getSession();if(error)throw error;
@@ -67,7 +67,7 @@ export function CloudGate({children}){
  async function signIn(){setMessage('');const {error}=await state.client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)setMessage(error.message)}
  if(state.loading)return <div className="auth-screen"><Radar size={40}/><h1>Opening Optra AI</h1></div>;
  if(state.error)return <div className="auth-screen"><h1>Unable to connect</h1><p>{state.error}</p><button className="primary" onClick={()=>setRetry(x=>x+1)}><RefreshCw size={16}/> Retry</button></div>;
- if(state.client&&!session)return <div className="auth-screen"><div className="auth-card"><Radar size={38}/><h1>Welcome to Optra AI</h1><p>Sign in to discover and track opportunities across devices.</p><button className="primary" onClick={signIn}><LogIn size={17}/> Continue with Google</button>{message&&<p role="alert">{message}</p>}</div></div>;
+ if(state.client&&!session)return <div className="optra-landing"><header><span className="landing-brand"><Radar size={26}/> optraAI</span><button className="primary" onClick={signIn}>Sign in <LogIn size={16}/></button></header><main><div className="landing-hero"><span className="eyebrow">AI OPPORTUNITY INTELLIGENCE</span><h1>Discover opportunities.<br/>Move with intent.</h1><p>Find original hiring announcements, understand their requirements and manage your career journey in one focused workspace.</p><button className="primary" onClick={signIn}><LogIn size={17}/> Continue with Google</button><small>Publicly indexed posts and company career boards. Coverage and eligibility are not guaranteed.</small>{message&&<p role="alert">{message}</p>}</div><div className="landing-features">{[['Discover','Search across ten technology categories with source links.'],['Understand','Extract stated requirements and compare skill mentions.'],['Track','Save opportunities, track applications and prepare outreach.'],['Scout','Configure scheduled discovery when the worker is enabled.']].map(([title,body])=><article key={title}><h2>{title}</h2><p>{body}</p></article>)}</div></main></div>;
  if(state.client&&(!values||identity.current!==uid))return <div className="auth-screen"><h1>Loading your workspace</h1>{message&&<><p role="alert">{message}</p><button className="secondary" onClick={()=>setRetry(x=>x+1)}>Retry connection</button></>}<button className="secondary" onClick={signOut}>Sign out</button></div>;
  return <CloudContext.Provider value={{client:state.client,user:session?.user||null,config:state.config,values:values||{},save,sync,signOut}}><React.Fragment key={uid||'local'}>{children}</React.Fragment></CloudContext.Provider>;
 }
